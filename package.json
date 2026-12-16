@@ -24,7 +24,7 @@
     "lovelace",
     "custom-cards"
   ],
-  "author": "Jérôme Wiedemann <jerome@wnetworks.org>",
+  "author": "J\u00e9r\u00f4me Wiedemann <jerome@wnetworks.org>",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/custom-cards/stack-in-card/issues"
@@ -65,6 +65,7 @@
   "resolutions": {
     "cross-spawn": "^7.1.2",
     "form-data": "^2.5.4",
-    "json-schema": "0.4.0"
+    "json-schema": "0.4.0",
+    "tmp": "0.2.7"
   }
 }
