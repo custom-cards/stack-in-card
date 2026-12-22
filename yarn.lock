@@ -2426,15 +2426,15 @@ hasown@^2.0.2, hasown@^2.0.4:
   dependencies:
     function-bind "^1.1.2"
 
-home-assistant-js-websocket@^5.7.0:
-  version "5.7.0"
-  resolved "https://registry.yarnpkg.com/home-assistant-js-websocket/-/home-assistant-js-websocket-5.7.0.tgz#01980b7fcd49a10ae5ce486b9adcf26fee08bd13"
-  integrity sha512-93qmVWpKiI1UZh0mNtFmwDJ8XLgl3epwQMNL+R5qI9lFBdC8djWZ3NiVZ9Vdwfq4T7NWZYYWxL/kkUV7xvf+yA==
-
 home-assistant-js-websocket@^6.0.1:
   version "6.1.1"
   resolved "https://registry.yarnpkg.com/home-assistant-js-websocket/-/home-assistant-js-websocket-6.1.1.tgz#87ba846753c4fb58a2e5ace6bb15a82689fd0735"
   integrity sha512-TnZFzF4mn5F/v0XKUTK2GMQXrn/+eQpgaSDSELl6U0HSwSbFwRhGWLz330YT+hiKMspDflamsye//RPL+zwhDw==
+
+home-assistant-js-websocket@^9.11.0:
+  version "9.11.0"
+  resolved "https://registry.yarnpkg.com/home-assistant-js-websocket/-/home-assistant-js-websocket-9.11.0.tgz#23eeb23c714fe6fc6dc1fda9be4df9156012d859"
+  integrity sha512-LgLG7F44z16VNIjKR83aBcOnOwuCAHI1GXWRjyJRXdM7ZLP0UUtL9iOxx2wiVYFxLEma6FxRGqUvKMGqCsylbw==
 
 hosted-git-info@^10.1.0, hosted-git-info@^10.1.1:
   version "10.1.1"
