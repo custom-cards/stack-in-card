@@ -24,6 +24,10 @@ class StackInCard extends LitElement implements LovelaceCard {
 
   private _cardPromise: Promise<LovelaceCard> | undefined;
 
+  // The inline border declarations this stack replaced, so undoing a suppression
+  // restores exactly what was there instead of deleting a card's own styles.
+  private _suppressedBorders = new WeakMap<Element, { border: string; width: string; setWidth: boolean }>();
+
   set hass(hass: HomeAssistant) {
     this._hass = hass;
     if (this._card) {
@@ -99,49 +103,79 @@ class StackInCard extends LitElement implements LovelaceCard {
     `;
   }
 
-  private _updateStyle(e: LovelaceCard | null, withBg: boolean): void {
+  private _updateStyle(e: LovelaceCard | null, withBg: boolean, nested = false): void {
     if (!e) return;
     if (!this._config?.keep?.box_shadow) e.style.boxShadow = 'none';
-    const keepBorder =
-      this._config?.keep?.border === true || getComputedStyle(e).getPropertyValue('--keep-border').trim() === 'true';
-    if (keepBorder) {
-      // A per-card opt-out can land after the first pass, for example when card-mod
-      // injects its style later, so the suppression is removed again instead of
-      // being left in place.
-      e.style.removeProperty('--ha-card-border-width');
-      e.style.removeProperty('border');
+    if (this._config?.keep?.border === true || this._cssFlag(e, '--keep-border')) {
+      this._restoreBorder(e);
     } else {
-      // Home Assistant draws the border of a card from the ha-card theme variables,
-      // --ha-card-border-width and --ha-card-border-color. Setting the width to 0 is
-      // the documented way to remove it and keeps working when a theme sets those
-      // variables. The inline border stays as a fallback for frontends that do not
-      // read the variable.
-      e.style.setProperty('--ha-card-border-width', '0');
-      e.style.border = 'none';
+      this._suppressBorder(e, nested);
     }
-    if (
-      !this._config?.keep?.background &&
-      withBg &&
-      getComputedStyle(e).getPropertyValue('--keep-background').trim() !== 'true'
-    ) {
+    if (!this._config?.keep?.background && withBg && !this._cssFlag(e, '--keep-background')) {
       e.style.background = 'transparent';
     }
     if (!this._config?.keep?.border_radius) e.style.borderRadius = '0';
   }
 
+  private _cssFlag(e: Element, name: string): boolean {
+    // A custom property keeps quoted string tokens, so a value written as
+    // --keep-border: 'true' reads back with its quotes and a plain comparison fails.
+    return (
+      getComputedStyle(e)
+        .getPropertyValue(name)
+        .trim()
+        .replace(/^(['"])(.*)\1$/, '$2') === 'true'
+    );
+  }
+
+  private _suppressBorder(e: LovelaceCard, nested: boolean): void {
+    if (!this._suppressedBorders.has(e)) {
+      this._suppressedBorders.set(e, {
+        border: e.style.getPropertyValue('border'),
+        width: e.style.getPropertyValue('--ha-card-border-width'),
+        setWidth: !nested,
+      });
+    }
+    // Home Assistant draws the border of a card from the ha-card theme variables,
+    // --ha-card-border-width and --ha-card-border-color. Setting the width to 0 is
+    // the documented way to remove it and keeps working when a theme sets those
+    // variables. The inline border stays as a fallback for frontends that do not
+    // read the variable.
+    //
+    // The card of a nested stack only gets the inline border: the custom property
+    // inherits, and a zero width would reach the children that the inner stack is
+    // responsible for.
+    if (!nested) e.style.setProperty('--ha-card-border-width', '0');
+    e.style.border = 'none';
+  }
+
+  private _restoreBorder(e: LovelaceCard): void {
+    const previous = this._suppressedBorders.get(e);
+    // This stack never suppressed the border, so the card keeps its own styles.
+    if (!previous) return;
+    if (previous.border) e.style.setProperty('border', previous.border);
+    else e.style.removeProperty('border');
+    if (previous.setWidth) {
+      if (previous.width) e.style.setProperty('--ha-card-border-width', previous.width);
+      else e.style.removeProperty('--ha-card-border-width');
+    }
+    this._suppressedBorders.delete(e);
+  }
+
   private _loopChildren(e: LovelaceCard, withBg: boolean): void {
     const searchElements = e.childNodes;
     searchElements.forEach((childE) => {
-      // A nested stack is styled like any other child card: _updateChildren only
-      // touches its own ha-card, so the inner stack keeps control of its children.
       if (!this._config?.keep?.margin && (childE as LovelaceCard).style) {
         (childE as LovelaceCard).style.margin = '0px';
       }
-      this._waitForChildren(childE as LovelaceCard, withBg);
+      // A nested stack is styled like any other child card: only its own ha-card is
+      // touched, so the inner stack keeps control of its children.
+      const nested = (childE as Element).tagName === 'STACK-IN-CARD';
+      this._waitForChildren(childE as LovelaceCard, withBg, nested);
     });
   }
 
-  private _updateChildren(element: LovelaceCard | undefined, withBg: boolean): void {
+  private _updateChildren(element: LovelaceCard | undefined, withBg: boolean, nested = false): void {
     if (!element) return;
     if (element.shadowRoot) {
       const card = element.shadowRoot.querySelector('ha-card') as LovelaceCard;
@@ -151,23 +185,23 @@ class StackInCard extends LitElement implements LovelaceCard {
         if (!searchEles) return;
         this._loopChildren(searchEles as LovelaceCard, withBg);
       } else {
-        this._updateStyle(card, withBg);
+        this._updateStyle(card, withBg, nested);
       }
     } else {
       if (typeof element.querySelector === 'function' && element.querySelector('ha-card')) {
-        this._updateStyle(element.querySelector('ha-card'), withBg);
+        this._updateStyle(element.querySelector('ha-card'), withBg, nested);
       }
       this._loopChildren(element as LovelaceCard, withBg);
     }
   }
 
-  private _waitForChildren(element: LovelaceCard | undefined, withBg: boolean): void {
+  private _waitForChildren(element: LovelaceCard | undefined, withBg: boolean, nested = false): void {
     if (((element as unknown) as LitElement).updateComplete) {
       ((element as unknown) as LitElement).updateComplete.then(() => {
-        this._updateChildren(element, withBg);
+        this._updateChildren(element, withBg, nested);
       });
     } else {
-      this._updateChildren(element, withBg);
+      this._updateChildren(element, withBg, nested);
     }
   }
 

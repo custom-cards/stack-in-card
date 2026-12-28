@@ -132,7 +132,7 @@ This will keep the border of the button even if stacked:
           }
 ```
 
-Styles that are injected after the card has rendered are picked up on a later pass, so a late `--keep-border` still restores the border.
+Stack In Card checks again about two seconds after rendering, so an override injected shortly after the card renders is picked up. An override that arrives later takes effect on the next render, for example after a dashboard reload. Quoted values (`'true'`, `"true"`) are accepted as well as `true`.
 
 ### Nested stacks
 
