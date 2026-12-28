@@ -98,6 +98,12 @@ class StackInCard extends LitElement implements LovelaceCard {
     if (!e) return;
     if (!this._config?.keep?.box_shadow) e.style.boxShadow = 'none';
     if (!this._config?.keep?.border && getComputedStyle(e).getPropertyValue('--keep-border').trim() !== 'true') {
+      // Home Assistant draws the border of a card from the ha-card theme variables,
+      // --ha-card-border-width and --ha-card-border-color. Setting the width to 0 is
+      // the documented way to remove it and keeps working when a theme sets those
+      // variables. The inline border stays as a fallback for frontends that do not
+      // read the variable.
+      e.style.setProperty('--ha-card-border-width', '0');
       e.style.border = 'none';
     }
     if (

@@ -34,8 +34,10 @@ If a card inside the stack has the `--keep-background` CSS style defined, it wil
 | `box_shadow` | boolean | **Optional** | Will keep the `box-shadow` on **all** the child cards | `false` |
 | `margin` | boolean | **Optional** | Will keep the `margin` between **all** the child cards | `false` |
 | `outer_padding` | boolean | **Optional** | Will add a `padding` of `8px` to the card if `margin` is `true` | `true` if `margin` is `true`, else false |
-| `border` | boolean | **Optional** | Will keep the `border` on **all** the child cards | `false` |
+| `border` | boolean | **Optional** | Will keep the `border` on **all** the child cards. To keep the border on specific cards only, assign the CSS variable `--keep-border: 'true'` on the card where you want to keep it. | `false` |
 | `border_radius` | boolean | **Optional** | Will keep the `border-radius` on **all** the child cards | `false` |
+
+Home Assistant draws the border of a card with the `ha-card` theme variables, `--ha-card-border-width` and `--ha-card-border-color`. When `border` is `false`, stack-in-card sets `--ha-card-border-width: 0` on the child cards, so a theme that sets those variables does not bring the border back. See the [theme variables reference](https://contributors.home-assistant.io/marketplace/reference/theme-variables/) for the full list.
 
 ## Example
 
