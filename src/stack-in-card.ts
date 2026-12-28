@@ -71,6 +71,11 @@ class StackInCard extends LitElement implements LovelaceCard {
         if (stackRoot) stackRoot.style.padding = '8px';
       }
     }, 500);
+    // Styles injected by card-mod can land after the first pass, so the walk runs
+    // once more to pick up a late --keep-border or --keep-background.
+    window.setTimeout(() => {
+      this._waitForChildren(this._card, true);
+    }, 2000);
   }
 
   private async _createStack() {
@@ -97,7 +102,15 @@ class StackInCard extends LitElement implements LovelaceCard {
   private _updateStyle(e: LovelaceCard | null, withBg: boolean): void {
     if (!e) return;
     if (!this._config?.keep?.box_shadow) e.style.boxShadow = 'none';
-    if (!this._config?.keep?.border && getComputedStyle(e).getPropertyValue('--keep-border').trim() !== 'true') {
+    const keepBorder =
+      this._config?.keep?.border === true || getComputedStyle(e).getPropertyValue('--keep-border').trim() === 'true';
+    if (keepBorder) {
+      // A per-card opt-out can land after the first pass, for example when card-mod
+      // injects its style later, so the suppression is removed again instead of
+      // being left in place.
+      e.style.removeProperty('--ha-card-border-width');
+      e.style.removeProperty('border');
+    } else {
       // Home Assistant draws the border of a card from the ha-card theme variables,
       // --ha-card-border-width and --ha-card-border-color. Setting the width to 0 is
       // the documented way to remove it and keeps working when a theme sets those
@@ -119,7 +132,8 @@ class StackInCard extends LitElement implements LovelaceCard {
   private _loopChildren(e: LovelaceCard, withBg: boolean): void {
     const searchElements = e.childNodes;
     searchElements.forEach((childE) => {
-      if ((childE as Element).tagName === 'STACK-IN-CARD') return;
+      // A nested stack is styled like any other child card: _updateChildren only
+      // touches its own ha-card, so the inner stack keeps control of its children.
       if (!this._config?.keep?.margin && (childE as LovelaceCard).style) {
         (childE as LovelaceCard).style.margin = '0px';
       }

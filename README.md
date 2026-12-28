@@ -102,6 +102,42 @@ This will keep the background of the button even if stacked:
           - --keep-background: 'true'
 ```
 
+### Example with button-card to keep the border
+
+This will keep the border of the button even if stacked:
+
+```yaml
+- type: custom:stack-in-card
+  title: My Stack In Card
+  mode: vertical
+  cards:
+    - type: custom:button-card
+      entity: sun.sun
+      styles:
+        card:
+          - --keep-border: 'true'
+```
+
+`--keep-border` works on standard cards too, for example through [card-mod](https://github.com/thomasloven/lovelace-card-mod):
+
+```yaml
+- type: custom:stack-in-card
+  cards:
+    - type: entity
+      entity: sun.sun
+      card_mod:
+        style: |
+          ha-card {
+            --keep-border: 'true';
+          }
+```
+
+Styles that are injected after the card has rendered are picked up on a later pass, so a late `--keep-border` still restores the border.
+
+### Nested stacks
+
+A `custom:stack-in-card` inside another stack is styled like any other child card: the `keep` options of the outer stack apply to the card of the inner stack, while the inner stack keeps control of its own children.
+
 ## Installation
 
 Use [HACS](https://hacs.xyz) or follow this [guide](https://github.com/thomasloven/hass-config/wiki/Lovelace-Plugins)
