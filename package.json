@@ -45,7 +45,6 @@
     "eslint-config-prettier": "^6.10.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^3.1.2",
-    "npm": "^12.2.3",
     "prettier": "^2.1.2",
     "prettier-eslint": "^11.0.0",
     "rollup": "^2.80.0",
@@ -66,6 +65,8 @@
     "cross-spawn": "^7.1.2",
     "form-data": "^2.5.4",
     "json-schema": "0.4.0",
-    "tmp": "0.2.7"
+    "tmp": "0.2.7",
+    "decode-uri-component": "0.5.1",
+    "y18n": "4.0.1"
   }
 }
