@@ -34,7 +34,10 @@ If a card inside the stack has the `--keep-background` CSS style defined, it wil
 | `box_shadow` | boolean | **Optional** | Will keep the `box-shadow` on **all** the child cards | `false` |
 | `margin` | boolean | **Optional** | Will keep the `margin` between **all** the child cards | `false` |
 | `outer_padding` | boolean | **Optional** | Will add a `padding` of `8px` to the card if `margin` is `true` | `true` if `margin` is `true`, else false |
+| `border` | boolean | **Optional** | Will keep the `border` on **all** the child cards. To keep the border on specific cards only, assign the CSS variable `--keep-border: 'true'` on the card where you want to keep it. | `false` |
 | `border_radius` | boolean | **Optional** | Will keep the `border-radius` on **all** the child cards | `false` |
+
+Home Assistant draws the border of a card with the `ha-card` theme variables, `--ha-card-border-width` and `--ha-card-border-color`. When `border` is `false`, stack-in-card sets `--ha-card-border-width: 0` on the child cards, so a theme that sets those variables does not bring the border back. See the [theme variables reference](https://contributors.home-assistant.io/marketplace/reference/theme-variables/) for the full list.
 
 ## Example
 
@@ -60,6 +63,28 @@ If a card inside the stack has the `--keep-background` CSS style defined, it wil
             - sun.sun
 ```
 
+### Example with `keep` object
+
+```yaml
+type: custom:stack-in-card
+title: My Stack In Card
+mode: vertical
+keep:
+  background: true
+cards:
+  - type: horizontal-stack
+    cards:
+      - type: button
+        entity: sun.sun
+      - type: button
+        entity: sun.sun
+  - type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - sun.sun
+```
+
 ### Example with button-card to keep the background
 
 This will keep the background of the button even if stacked:
@@ -76,6 +101,42 @@ This will keep the background of the button even if stacked:
         card:
           - --keep-background: 'true'
 ```
+
+### Example with button-card to keep the border
+
+This will keep the border of the button even if stacked:
+
+```yaml
+- type: custom:stack-in-card
+  title: My Stack In Card
+  mode: vertical
+  cards:
+    - type: custom:button-card
+      entity: sun.sun
+      styles:
+        card:
+          - --keep-border: 'true'
+```
+
+`--keep-border` works on standard cards too, for example through [card-mod](https://github.com/thomasloven/lovelace-card-mod):
+
+```yaml
+- type: custom:stack-in-card
+  cards:
+    - type: entity
+      entity: sun.sun
+      card_mod:
+        style: |
+          ha-card {
+            --keep-border: 'true';
+          }
+```
+
+Stack In Card checks again about two seconds after rendering, so an override injected shortly after the card renders is picked up. An override that arrives later takes effect on the next render, for example after a dashboard reload. Quoted values (`'true'`, `"true"`) are accepted as well as `true`.
+
+### Nested stacks
+
+A `custom:stack-in-card` inside another stack is styled like any other child card: the `keep` options of the outer stack apply to the card of the inner stack, while the inner stack keeps control of its own children.
 
 ## Installation
 
